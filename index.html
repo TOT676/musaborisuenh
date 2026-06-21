@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>むさぼリス — 果実と肉を喰らい、真のエンディングを目指せ！</title>
+  <meta name="description" content="むさぼリスは、リスを操って果実と敵の肉を喰らうブラウザ2Dアクションゲームです。自動連射される弾でケモノ達を退け、目標スコアに到達して真のエンディングを見届けよう！" />
+  <meta name="keywords" content="むさぼリス, ブラウザゲーム, 2Dゲーム, アクションゲーム, リス, 無料ゲーム, エンディング" />
+  <meta property="og:title" content="むさぼリス — 果実と肉を喰らい、真のエンディングを目指せ！" />
+  <meta property="og:description" content="果実と敵の肉を喰らう弱肉強食アクションゲーム。ケモノ達を退け、真のエンディングを見届けよう！" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="むさぼリス" />
+  <meta name="twitter:description" content="リスを操って果実を集めるブラウザ2Dアクションゲーム。ハイスコアを目指せ！" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='22' rx='9' ry='9' fill='%23c87c2e'/%3E%3Cellipse cx='16' cy='13' rx='11' ry='5' fill='%235a3e1b'/%3E%3Crect x='15' y='6' width='2' height='6' fill='%233d2b0f' rx='1'/%3E%3Ccircle cx='19' cy='7' r='2' fill='%233d2b0f'/%3E%3Cellipse cx='16' cy='22' rx='5' ry='5' fill='%23e89a4a' opacity='0.5'/%3E%3C/svg%3E" />
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101826;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
+    }
+    #howto-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+    }
+    #howto-modal.open {
+      display: flex;
+    }
+    #howto-box {
+      background: linear-gradient(160deg, #1e3a2f 0%, #101826 100%);
+      border: 2px solid rgba(255,247,214,0.25);
+      border-radius: 16px;
+      padding: 36px 40px;
+      max-width: 540px;
+      width: 90%;
+      color: #fff7d6;
+      font-family: system-ui, -apple-system, sans-serif;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+    }
+    #howto-box h2 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    #howto-box .subtitle {
+      font-size: 13px;
+      color: rgba(255,247,214,0.6);
+      margin-bottom: 22px;
+    }
+    #howto-box h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffd84d;
+      margin: 18px 0 8px;
+      border-left: 3px solid #ffd84d;
+      padding-left: 8px;
+    }
+    #howto-box p {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255,247,214,0.9);
+    }
+    #howto-box table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    #howto-box td {
+      padding: 5px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #howto-box td:first-child {
+      font-weight: 700;
+      color: #ffd84d;
+      white-space: nowrap;
+      width: 110px;
+    }
+    #howto-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: rgba(255,247,214,0.7);
+      font-size: 24px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s;
+    }
+    #howto-close:hover { color: #fff7d6; }
+  
+    #prologue-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 15;
+      align-items: center;
+      justify-content: center;
+    }
+    #prologue-modal.open {
+      display: flex;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    #prologue-box {
+      background: linear-gradient(160deg, #18151f 0%, #0d121c 100%);
+      border: 2px solid rgba(255,216,77,0.3);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 600px;
+      width: 90%;
+      color: #fff7d6;
+      font-family: "ヒラギノ明朝 ProN", "Hiragino Mincho ProN", "Yu Mincho", "游明朝", serif;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 12px 64px rgba(0,0,0,0.8);
+      text-align: center;
+    }
+    #prologue-box h2 {
+      margin: 0 0 24px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffd84d;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid rgba(255,216,77,0.3);
+      padding-bottom: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #prologue-box .prologue-text p {
+      margin: 0 0 18px;
+      font-size: 16px;
+      line-height: 1.9;
+      color: rgba(255,247,214,0.9);
+      letter-spacing: 0.05em;
+    }
+    #prologue-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: rgba(255,247,214,0.6);
+      font-size: 24px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s;
+    }
+    #prologue-close:hover { color: #fff7d6; }
+
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="howto-modal">
+  <div id="howto-box">
+    <button id="howto-close" aria-label="閉じる">✕</button>
+    <h2>🐿 むさぼリス</h2>
+    <p class="subtitle">果実と肉を喰らい、真のエンディングを目指せ！</p>
+
+    <h3>ゲーム概要</h3>
+    <p>リスを操って森の果実と敵の肉を喰らう、弱肉強食の2Dアクションゲームです。弾は自動で上方向に連射されます。木から落ちた果実や、敵を倒してドロップした肉をむさぼり、スコアを稼ぎましょう。<br>邪魔なケモノたちを退け、<b>目標スコア（3000点）に到達して「真のエンディング」を見届ける</b>のが最終目標です。</p>
+
+    <h3>操作方法</h3>
+    <table>
+      <tr><td>← → キー</td><td>左右に移動</td></tr>
+      <tr><td>↑ キー</td><td>ジャンプ</td></tr>
+      <tr><td>射撃</td><td>（弾は自動で上方向に連射されます）</td></tr>
+    </table>
+
+    <h3>得点表</h3>
+    <table>
+      <tr><td>🍎 リンゴ</td><td>+10点</td></tr>
+      <tr><td>⭐ 金リンゴ</td><td>+100点（出現率3%のレア！）</td></tr>
+      <tr><td>🍖 肉（小）</td><td>+10点（雑魚敵を倒すとドロップ）</td></tr>
+      <tr><td>🍖 肉（大）</td><td>+100点（ボスを倒すと大量ドロップ！）</td></tr>
+    </table>
+
+    <h3>敵の特徴</h3>
+    <p><strong style="color:#ffd84d">カラス</strong> — 空を飛び回り、木の果実を奪って運び去ります。弾で撃墜すると肉（小）を1つ落とします。</p>
+    <p><strong style="color:#ffd84d">イノシシ</strong> — 猛スピードで突進します。横から当たるとアウトですが、上から踏んで倒すと肉（小）を2つ落とします。</p>
+    <p><strong style="color:#ffd84d">イグアナ</strong> — 走っては止まりを繰り返します。上から踏んで倒すと肉（小）を3つ落とします。</p>
+    <p><strong style="color:#ff5b4d">🦇 ボスコウモリ</strong> — 一定スコアごとに現れる強敵！爆弾を投下し、フェーズ2では急降下突進をしてきます。弾を当てるか、低空飛行時に踏みつけて撃退しましょう。</p>
+  </div>
+</div>
+
+<div id="prologue-modal">
+  <div id="prologue-box">
+    <button id="prologue-close" aria-label="閉じる">✕</button>
+    <h2>Prologue</h2>
+    <div class="prologue-text">
+      <p>遥か昔、この世のすべてを貪り尽くすと恐れられた、一匹のケモノがいた。</p>
+      <p>ケモノは森を、山を、海を、そして国をも飲み干し、<br>空の星々さえも喰らわんばかりに、その身を巨大に膨れ上がらせた。</p>
+      <p>だが、立ち上がった勇者との戦いに敗れ、ケモノはすべてを失う。<br>矮小で非力な姿へと変わり果て、森の奥深くに封印された。</p>
+      <p>……それから長い時が流れ。<br>封印から解き放たれたケモノは地に立ち、空を見上げた。</p>
+      <p>今はまだ卑小なる身。<br>しかしいずれはかつてのように、天を覆い、地を均すモノとなってみせる。</p>
+      <p>小さな体に大望を乗せ、ケモノは獲物を求めて歩を進めた。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const W = 960;
+  const H = 540;
+  const GROUND_Y = 452;
+  const GRAVITY = 0.45;
+  const PLAYER_W = 40;
+  const PLAYER_H = 52;
+  const PLAYER_SPEED = 4;
+  const JUMP_V = -9.5;
+  const BULLET_SPEED = 11;
+  const BOSS_HP_MAX = 30;
+  const BOSS_PHASE2_HP = 15;
+  const USE_FOREST_BG = true;
+  const STORAGE_KEY = 'musaborisu_audio_settings_v1';
+  const TRUE_END_SCORE = 3000;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function dist2(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  const assetFiles = {
+    bg: 'forest_bg.png',
+    squirrel: 'squirrel.png',
+    apple: 'apple.png',
+    goldApple: 'gold_apple.png',
+    crow: 'crow.png',
+    boar: 'boar.png',
+    iguana: 'iguana.png',
+    bullet: 'bullet.png',
+    meatSmall: 'meat_small.png',
+    meatLarge: 'meat_large.png',
+    bossBat: 'boss_bat.png',
+    bossBomb: 'boss_bomb.png',
+    edWeak: 'ed_weak.png',
+    edCareless: 'ed_careless.png',
+    edGreat: 'ed_great.png',
+  };
+
+  const assets = {};
+  for (const [key, src] of Object.entries(assetFiles)) {
+    const img = new Image();
+    img.src = src;
+    assets[key] = { img, ready: false };
+    img.onload = () => { assets[key].ready = true; };
+    img.onerror = () => { assets[key].ready = false; };
+  }
+
+  const audioFiles = {
+    bgm: 'bgm.mp3',
+    shoot: ['shoot.mp3', 'shoot.wav'],
+    jump: ['jump.mp3', 'jump.wav'],
+    fruitHit: ['fruit_hit.mp3', 'fruit_hit.wav'],
+    birdHit: ['bird_hit.mp3', 'bird_hit.wav'],
+    pickup: ['pickup.mp3', 'pickup.wav'],
+    stomp: ['stomp.mp3', 'stomp.wav'],
+    gameover: ['gameover.mp3', 'gameover.wav'],
+    goldSpawn: ['gold_spawn.mp3', 'gold_spawn.wav'],
+    bossAppear: ['boss_appear.mp3', 'boss_appear.wav'],
+  };
+
+  let settings = { bgmVolume: 0.35, sfxVolume: 0.40 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.bgmVolume === 'number') settings.bgmVolume = clamp(saved.bgmVolume, 0, 1);
+      if (typeof saved.sfxVolume === 'number') settings.sfxVolume = clamp(saved.sfxVolume, 0, 1);
+    }
+  } catch (_) {}
+
+  const bgm = new Audio(audioFiles.bgm);
+  bgm.loop = true;
+  bgm.preload = 'auto';
+  bgm.volume = settings.bgmVolume;
+
+  const sfx = {};
+  for (const [name, src] of Object.entries(audioFiles)) {
+    if (name === 'bgm') continue;
+    const sources = Array.isArray(src) ? src : [src];
+    const a = new Audio();
+    a.preload = 'auto';
+    a.src = sources[0];
+    let sourceIndex = 0;
+    a.addEventListener('error', () => {
+      if (sourceIndex < sources.length - 1) {
+        sourceIndex += 1;
+        a.src = sources[sourceIndex];
+        a.load();
+      }
+    });
+    sfx[name] = a;
+  }
+
+  function applyVolumes() {
+    bgm.volume = settings.bgmVolume;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (_) {}
+  }
+
+  function playSfx(name, volumeMultiplier = 1.0) {
+    const base = sfx[name];
+    if (!base || settings.sfxVolume <= 0) return;
+    const a = base.cloneNode();
+    a.currentTime = 0;
+    a.volume = clamp(settings.sfxVolume * volumeMultiplier, 0, 1);
+    a.play().catch(() => {});
+  }
+
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    bgm.play().catch(() => {});
+  }
+
+  let dpr = 1;
+  function resize() {
+    dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.aspectRatio = '16 / 9';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const keys = new Set();
+  const pointer = { down: false };
+
+  const DIFFICULTY_HP = { easy: 3, normal: 2, hard: 1 };
+
+  const state = {
+    mode: 'title',
+    score: 0,
+    time: 0,
+    gameOver: false,
+    shake: 0,
+    birdTimer: 90,
+    runnerTimer: 150,
+    stopperTimer: 210,
+    nextBossScore: 500,
+    bossCooldown: 0,
+    bossKills: 0,
+    trueEndTriggered: false,
+    slowTimer: 0,
+    edType: '',
+    edTimer: 0,
+    difficulty: 'normal',
+    maxHP: 2,
+    hp: 2,
+    invincible: 0,
+  };
+
+  const player = {
+    x: 180,
+    y: GROUND_Y - PLAYER_H,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    onGround: true,
+    shootCooldown: 0,
+  };
+
+  let bullets = [];
+  let fruits = [];
+  let birds = [];
+  let runners = [];
+  let stoppers = [];
+  let floats = [];
+  let meats = [];
+  let bossBat = null;
+  let bossBombs = [];
+  let highScore = parseInt(localStorage.getItem('musaborisu_hs') || '0');
+
+  function spriteReady(name) { return !!(assets[name] && assets[name].ready); }
+
+  function drawCenteredImage(img, x, y, w, h, opts = {}) {
+    const { flipX = false, rotate = 0 } = opts;
+    ctx.save();
+    ctx.translate(x, y);
+    if (rotate) ctx.rotate(rotate);
+    ctx.scale(flipX ? -1 : 1, 1);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  function drawImageFit(img, x, y, w, h) {
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  function addFloat(text, x, y) {
+    floats.push({ text, x, y, vy: -0.7, life: 50 });
+  }
+
+  function spawnFruit(x, y, rare = false) {
+    fruits.push({
+      x, y,
+      r: rare ? 12 : 10,
+      rare,
+      hp: rare ? 10 : 1,
+      onTree: true,
+      carriedBy: null,
+      vx: 0,
+      vy: 0,
+      picked: false,
+    });
+    if (rare) playSfx('goldSpawn');
+  }
+
+  function setupFruits() {
+    fruits = [];
+    const treeXs = [130, 310, 490, 670, 850];
+    for (const tx of treeXs) {
+      const top = 110 + rand(-8, 10);
+      const count = 4 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < count; i++) {
+        spawnFruit(tx + rand(-34, 34), top + rand(-18, 32), Math.random() < 0.03);
+      }
+    }
+  }
+
+  function resetGame() {
+    state.score = 0;
+    state.time = 0;
+    state.gameOver = false;
+    state.shake = 0;
+    state.birdTimer = 90;
+    state.runnerTimer = 150;
+    state.stopperTimer = 210;
+
+    player.x = 180;
+    player.y = GROUND_Y - PLAYER_H;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    player.onGround = true;
+    player.shootCooldown = 0;
+
+    bullets = [];
+    birds = [];
+    runners = [];
+    stoppers = [];
+    floats = [];
+    meats = [];
+    bossBat = null;
+    bossBombs = [];
+    state.nextBossScore = 500;
+    state.bossCooldown = 0;
+    state.bossKills = 0;
+    state.trueEndTriggered = false;
+    state.slowTimer = 0;
+    state.edType = '';
+    state.edTimer = 0;
+    state.playerFlipped = false;
+    state.deathShakeOffset = 0;
+    state.maxHP = DIFFICULTY_HP[state.difficulty] || 2;
+    state.hp = state.maxHP;
+    state.invincible = 0;
+    setupFruits();
+  }
+
+  function makeBird() {
+    const fromLeft = Math.random() < 0.5;
+    birds.push({
+      x: fromLeft ? -40 : W + 40,
+      y: rand(42, 150),
+      vx: fromLeft ? rand(1.6, 2.4) : -rand(1.6, 2.4),
+      vy: rand(-0.1, 0.1),
+      w: 42,
+      h: 26,
+      carrying: null,
+      dead: false,
+      landed: false,
+      fallVy: 0,
+      flap: rand(0, Math.PI * 2),
+    });
+  }
+
+  function makeRunner() {
+    const fromLeft = Math.random() < 0.5;
+    runners.push({
+      x: fromLeft ? -50 : W + 50,
+      y: GROUND_Y - 22,
+      vx: fromLeft ? rand(4.0, 5.4) : -rand(4.0, 5.4),
+      w: 48,
+      h: 24,
+      dead: false,
+      landed: false,
+    });
+  }
+
+  function makeStopper() {
+    const fromLeft = Math.random() < 0.5;
+    stoppers.push({
+      x: fromLeft ? -60 : W + 60,
+      y: GROUND_Y - 24,
+      vx: fromLeft ? rand(2.4, 3.6) : -rand(2.4, 3.6),
+      w: 56,
+      h: 28,
+      dead: false,
+      landed: false,
+      state: 'run',
+      timer: Math.floor(rand(45, 95)),
+      stopTimer: Math.floor(rand(30, 55)),
+    });
+  }
+
+  function spawnMeats(x, y, count, pts) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.PI + (Math.PI / count) * i + rand(-0.3, 0.3);
+      const speed = rand(2.5, 5.5);
+      meats.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        pts,
+        large: pts >= 60,
+        onGround: false,
+      });
+    }
+  }
+
+  function killBoss(b) {
+    b.dead = true;
+    bossBombs = [];
+    spawnMeats(b.x, b.y, 6, 100);
+    addFloat('BOSS!', b.x, b.y - 20);
+    state.shake = 10;
+    state.nextBossScore += 500;
+    state.bossCooldown = 3600;
+    state.bossKills++;
+  }
+
+  function makeBossBat() {
+    bossBat = {
+      x: W / 2, y: -60,
+      vx: 2.5, vy: 0,
+      hp: BOSS_HP_MAX,
+      phase: 1,
+      entering: true,
+      returning: false,
+      bombTimer: 130,
+      dashCooldown: 80,
+      dashing: false,
+      dashState: null,
+      chargeTimer: 0,
+      diveTargetX: 0,
+      sweepTargetX: 0,
+      bombRunStartX: 0,
+      bombRunTargetX: 0,
+      dashStartX: 0, dashStartY: 0,
+      dashEndX: 0, dashMidX: 0,
+      dashLowestY: 0, dashDX: 0,
+      w: 72, h: 48,
+      dead: false,
+      invincible: 0,
+    };
+  }
+
+  function updateBossBat() {
+    if (!bossBat || bossBat.dead) return;
+    const b = bossBat;
+    if (b.invincible > 0) b.invincible--;
+
+    // 登場演出：画面外から降りてくる
+    if (b.entering) {
+      b.y += 2.5;
+      if (b.y >= 90) {
+        b.y = 90;
+        b.entering = false;
+      }
+      return;
+    }
+
+    if (b.phase === 1) {
+      b.x += b.vx;
+      if (b.x < 80 || b.x > W - 80) b.vx *= -1;
+      b.y += (90 - b.y) * 0.02;
+      b.bombTimer--;
+      if (b.bombTimer <= 0) {
+        b.bombTimer = 110;
+        bossBombs.push({ x: b.x, y: b.y + 24, vy: 2, r: 9, exploding: false, explodeTimer: 0, explodeR: 0 });
+      }
+      if (b.hp <= BOSS_PHASE2_HP) {
+        b.phase = 2;
+        b.dashCooldown = 60;
+      }
+    } else {
+      if (b.dashState === 'charge') {
+        // ① 溜め：上に跳ね上がる
+        b.y -= 2.5;
+        b.chargeTimer--;
+        if (b.chargeTimer <= 0) {
+          b.dashState = 'dive';
+          b.diveTargetX = player.x + PLAYER_W / 2;
+        }
+      } else if (b.dashState === 'dive') {
+        // ② 急降下：プレイヤーのいたx座標へ一気に落ちる
+        const dx = b.diveTargetX - b.x;
+        const dy = (GROUND_Y - 28) - b.y;
+        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+        b.x += dx / len * 9;
+        b.y += dy / len * 9;
+        if (b.y >= GROUND_Y - 32) {
+          b.y = GROUND_Y - 28;
+          b.dashState = 'sweep';
+          b.sweepTargetX = player.x + PLAYER_W / 2 > b.x ? W - 60 : 60;
+        }
+      } else if (b.dashState === 'sweep') {
+        // ③ 低空移動：プレイヤー方向の壁際まで地面をなめる
+        const dir = b.sweepTargetX > b.x ? 1 : -1;
+        b.x += dir * 3;
+        if (Math.abs(b.x - b.sweepTargetX) < 5) {
+          b.x = b.sweepTargetX;
+          b.dashState = 'wall_rise';
+        }
+      } else if (b.dashState === 'wall_rise') {
+        // ④ 壁沿いに垂直上昇
+        b.y -= 3.5;
+        if (b.y <= 90) {
+          b.y = 90;
+          b.dashState = 'bomb_go';
+          b.bombRunStartX = b.x;
+          b.bombRunTargetX = b.x < W / 2 ? W - 80 : 80;
+          b.bombTimer = 50;
+        }
+      } else if (b.dashState === 'bomb_go') {
+        // ⑤ 爆弾投下しながら往路
+        const dir = b.bombRunTargetX > b.x ? 1 : -1;
+        b.x += dir * 3;
+        b.bombTimer--;
+        if (b.bombTimer <= 0) {
+          b.bombTimer = 55;
+          bossBombs.push({ x: b.x, y: b.y + 24, vy: 2, r: 9, exploding: false, explodeTimer: 0, explodeR: 0 });
+        }
+        if (Math.abs(b.x - b.bombRunTargetX) < 5) {
+          b.x = b.bombRunTargetX;
+          b.dashState = 'bomb_return';
+          b.bombRunTargetX = b.bombRunStartX;
+          b.bombTimer = 50;
+        }
+      } else if (b.dashState === 'bomb_return') {
+        // ⑥ 爆弾投下しながら復路→突進へ
+        const dir = b.bombRunTargetX > b.x ? 1 : -1;
+        b.x += dir * 3;
+        b.bombTimer--;
+        if (b.bombTimer <= 0) {
+          b.bombTimer = 55;
+          bossBombs.push({ x: b.x, y: b.y + 24, vy: 2, r: 9, exploding: false, explodeTimer: 0, explodeR: 0 });
+        }
+        if (Math.abs(b.x - b.bombRunTargetX) < 5) {
+          b.x = b.bombRunTargetX;
+          b.dashState = 'charge';
+          b.chargeTimer = 35;
+          b.dashing = true;
+        }
+      } else {
+        // 待機：次の突進まで中央付近でホバリング
+        b.x += (W / 2 - b.x) * 0.02;
+        b.y += (90 - b.y) * 0.03;
+        b.dashCooldown--;
+        if (b.dashCooldown <= 0) {
+          b.dashState = 'charge';
+          b.chargeTimer = 35;
+          b.dashing = true;
+        }
+      }
+    }
+
+    // 弾との衝突
+    for (const bullet of bullets) {
+      if (b.invincible > 0) break;
+      if (Math.abs(bullet.x - b.x) < b.w / 2 && Math.abs(bullet.y - b.y) < b.h / 2) {
+        b.hp--;
+        b.invincible = 18;
+        bullet.life = 0;
+        playSfx('birdHit');
+        if (b.hp <= 0) killBoss(b);
+      }
+    }
+
+    // 踏みつけ判定（急降下・低空移動中・落下中）
+    if (b.phase === 2 && (b.dashState === 'dive' || b.dashState === 'sweep') && player.vy > 0) {
+      const px = player.x + PLAYER_W / 2;
+      const py = player.y + PLAYER_H;
+      const bTop = b.y - b.h / 2;
+      if (Math.abs(px - b.x) < b.w / 2 + 8 && py >= bTop - 8 && py <= bTop + 14) {
+        if (b.invincible <= 0) {
+          b.hp--;
+          b.invincible = 18;
+          playSfx('stomp');
+          addFloat('-1', b.x, b.y - 30);
+          if (b.hp <= 0) killBoss(b);
+        }
+        player.vy = JUMP_V * 0.65;
+        player.onGround = false;
+        return;
+      }
+    }
+
+    // 低空移動中のみ当たり判定
+    if (b.phase === 2 && b.dashState === 'sweep') {
+      const px = player.x + PLAYER_W / 2;
+      const py = player.y + PLAYER_H / 2;
+      if (Math.abs(px - b.x) < b.w / 2 + 8 && Math.abs(py - b.y) < b.h / 2 + 8) {
+        damagePlayer();
+      }
+    }
+
+    // 爆弾の更新
+    for (const bomb of bossBombs) {
+      if (bomb.exploding) {
+        bomb.explodeTimer--;
+      } else {
+        bomb.y += bomb.vy;
+        bomb.vy += 0.12;
+        if (bomb.y >= GROUND_Y) {
+          bomb.y = GROUND_Y;
+          bomb.exploding = true;
+          bomb.explodeTimer = 90;
+          bomb.explodeR = 38;
+        }
+      }
+    }
+    bossBombs = bossBombs.filter(bomb => !bomb.exploding || bomb.explodeTimer > 0);
+
+    // プレイヤーと爆弾の衝突
+    for (const bomb of bossBombs) {
+      if (bomb.exploding) {
+        const px = player.x + PLAYER_W / 2;
+        const py = player.y + PLAYER_H;
+        const dx = Math.abs(px - bomb.x) / (bomb.explodeR * 1.4);
+        const dy = Math.abs(py - bomb.y) / (bomb.explodeR * 0.4);
+        if (dx * dx + dy * dy < 1) damagePlayer();
+      } else {
+        const px = player.x + PLAYER_W / 2, py = player.y + PLAYER_H / 2;
+        if (dist2(px, py, bomb.x, bomb.y) < bomb.r * bomb.r) damagePlayer();
+      }
+    }
+  }
+
+  function drawMeats() {
+    for (const m of meats) {
+      const r = m.large ? 22 : 16;
+      const size = r * 2;
+      const spriteKey = m.large ? 'meatLarge' : 'meatSmall';
+      if (spriteReady(spriteKey)) {
+        drawCenteredImage(assets[spriteKey].img, m.x, m.y, size * 2, size * 2, {});
+        continue;
+      }
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.fillStyle = m.large ? '#d45a2a' : '#c04820';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,180,120,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.2, -r * 0.25, r * 0.45, r * 0.3, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      const bw = m.large ? 18 : 11;
+      const bh = m.large ? 4 : 2.5;
+      ctx.fillStyle = '#f0e8cc';
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.beginPath(); ctx.arc(-bw / 2, 0, bh * 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bw / 2, 0, bh * 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawBossBat() {
+    if (!bossBat || bossBat.dead) return;
+    const b = bossBat;
+    if (b.invincible > 0 && b.invincible % 4 < 2) return;
+    if (spriteReady('bossBat')) {
+      drawCenteredImage(assets.bossBat.img, b.x, b.y, b.w * 2, b.h * 2, {});
+    } else {
+      const phase2 = b.phase === 2;
+      const flap = Math.sin(state.time * 0.25) * 0.35;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.fillStyle = phase2 ? '#6b0000' : '#3a1060';
+      ctx.beginPath();
+      ctx.ellipse(-b.w * 0.4, flap * 12, b.w * 0.34, b.h * 0.4, -0.3 + flap, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(b.w * 0.4, -flap * 12, b.w * 0.34, b.h * 0.4, 0.3 - flap, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = phase2 ? '#cc2200' : '#7a2abf';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.w * 0.18, b.h * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff2200';
+      ctx.beginPath(); ctx.arc(-7, -6, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(7, -6, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-6, -7, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -7, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    const barW = 90, barH = 8;
+    const barX = b.x - barW / 2, barY = b.y - b.h / 2 - 18;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = b.hp > BOSS_PHASE2_HP ? '#44ee44' : '#ff3333';
+    ctx.fillRect(barX, barY, barW * (b.hp / BOSS_HP_MAX), barH);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(barX, barY, barW, barH);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BOSS', b.x, barY - 3);
+  }
+
+  function drawBossBombs() {
+    for (const bomb of bossBombs) {
+      if (bomb.exploding) {
+        // 染み：消える前60フレームでフェードアウト
+        const alpha = Math.min(1, bomb.explodeTimer / 60);
+        ctx.globalAlpha = alpha;
+        // 外側の染み
+        ctx.fillStyle = '#4a2800';
+        ctx.beginPath();
+        ctx.ellipse(bomb.x, bomb.y, bomb.explodeR * 1.4, bomb.explodeR * 0.38, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // 内側（ぬめり感）
+        ctx.fillStyle = '#6b3a00';
+        ctx.beginPath();
+        ctx.ellipse(bomb.x, bomb.y - 2, bomb.explodeR * 0.9, bomb.explodeR * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // ハイライト
+        ctx.fillStyle = 'rgba(120,70,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(bomb.x - bomb.explodeR * 0.2, bomb.y - 3, bomb.explodeR * 0.4, bomb.explodeR * 0.1, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        if (spriteReady('bossBomb')) {
+          drawCenteredImage(assets.bossBomb.img, bomb.x, bomb.y, 60, 60, {});
+        } else {
+          ctx.fillStyle = '#3a1800';
+          ctx.beginPath(); ctx.arc(bomb.x, bomb.y, bomb.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#6b3000';
+          ctx.beginPath(); ctx.arc(bomb.x - 2, bomb.y - 2, bomb.r * 0.55, 0, Math.PI * 2); ctx.fill();
+          // 落下中のぐるぐる感
+          if (state.time % 6 < 3) {
+            ctx.fillStyle = 'rgba(120,60,0,0.5)';
+            ctx.beginPath(); ctx.arc(bomb.x + 3, bomb.y + 2, bomb.r * 0.3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+    }
+  }
+
+  function startGame() {
+    unlockAudio();
+    resetGame();
+    state.mode = 'play';
+    bgm.currentTime = 0;
+    bgm.play().catch(() => {});
+  }
+
+  function openDifficultySelect() {
+    unlockAudio();
+    state.mode = 'difficulty';
+  }
+
+  function selectDifficultyAndStart(diff) {
+    state.difficulty = diff;
+    startGame();
+  }
+
+  function openOptions() {
+    unlockAudio();
+    state.mode = 'options';
+  }
+
+  function backToTitle() {
+    unlockAudio();
+    state.mode = 'title';
+  }
+
+  function gameOverNow(isTrueEnd = false) {
+    if (state.mode !== 'play') return;
+
+    if (isTrueEnd) {
+      state.mode = 'gameover';
+      state.gameOver = true;
+      state.edTimer = 0;
+      state.edType = '積小為大';
+      if (state.score > highScore) {
+        highScore = state.score;
+        localStorage.setItem('musaborisu_hs', highScore);
+      }
+    } else {
+      state.mode = 'death_anim';
+      state.deathAnimTick = 0;
+      state.groundDeadTick = 0;
+      state.playerFlipped = false;
+      player.vy = 0;
+      player.vx = 0;
+      state.deathShakeOffset = 0;
+      if (typeof bgm !== 'undefined' && bgm.pause) bgm.pause();
+      playSfx('gameover');
+      if (state.bossKills === 0) {
+        state.edType = '弱肉強食';
+      } else {
+        state.edType = '油断大敵';
+      }
+      if (state.score > highScore) {
+        highScore = state.score;
+        localStorage.setItem('musaborisu_hs', highScore);
+      }
+    }
+  }
+
+  // ダメージ処理: HPが残っていれば1減らして無敵時間(2秒)を付与、
+  // HPが0になったら本当のゲームオーバー(death_anim)へ
+  function damagePlayer() {
+    if (state.mode !== 'play') return;
+    if (state.invincible > 0) return;
+
+    state.hp--;
+    if (state.hp <= 0) {
+      gameOverNow();
+      return;
+    }
+
+    state.invincible = 120; // 2秒間(60fps基準)の無敵
+    state.shake = Math.max(state.shake, 14);
+    playSfx('gameover');
+    // 軽いノックバック（敵との重なりからすり抜けやすくする）
+    player.vy = -4;
+    player.onGround = false;
+  }
+
+  function shoot() {
+    if (state.mode !== 'play' || player.shootCooldown > 0) return;
+    player.shootCooldown = 12;
+    bullets.push({ x: player.x + PLAYER_W / 2, y: player.y + 4, vx: 0, vy: -BULLET_SPEED, r: 4, life: 90 });
+    playSfx('shoot', 0.3);
+  }
+
+  function rectCircleHit(rx, ry, rw, rh, cx, cy, cr) {
+    const px = clamp(cx, rx, rx + rw);
+    const py = clamp(cy, ry, ry + rh);
+    return dist2(px, py, cx, cy) <= cr * cr;
+  }
+
+  function updatePlay() {
+    state.time++;
+    if (player.shootCooldown > 0) player.shootCooldown--;
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - 0.5);
+    if (state.invincible > 0) state.invincible--;
+
+    const left = keys.has('ArrowLeft');
+    const right = keys.has('ArrowRight');
+    const jump = keys.has('ArrowUp');
+    const shootKey = keys.has('Space');
+
+    player.vx = 0;
+    if (left) { player.vx = -PLAYER_SPEED; player.facing = -1; }
+    if (right) { player.vx = PLAYER_SPEED; player.facing = 1; }
+    if (jump && player.onGround) {
+      player.vy = JUMP_V;
+      player.onGround = false;
+      playSfx('jump');
+    }
+    shoot();
+
+    player.x += player.vx;
+    player.vy += GRAVITY;
+    player.y += player.vy;
+    if (player.x < 20) player.x = 20;
+    if (player.x > W - PLAYER_W - 20) player.x = W - PLAYER_W - 20;
+    if (player.y >= GROUND_Y - PLAYER_H) {
+      player.y = GROUND_Y - PLAYER_H;
+      player.vy = 0;
+      player.onGround = true;
+    }
+
+    for (const b of bullets) {
+      b.x += b.vx;
+      b.y += b.vy;
+      b.life--;
+    }
+    bullets = bullets.filter(b => b.life > 0 && b.x > -30 && b.x < W + 30 && b.y > -80);
+
+    for (const f of fruits) {
+      if (!f.onTree && !f.carriedBy) {
+        f.vy += GRAVITY * 0.9;
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > GROUND_Y - f.r) {
+          f.y = GROUND_Y - f.r;
+          f.vy *= -0.25;
+          f.vx *= 0.75;
+          if (Math.abs(f.vy) < 0.7) f.vy = 0;
+          if (Math.abs(f.vx) < 0.15) f.vx = 0;
+        }
+      }
+    }
+
+    state.birdTimer--;
+    if (state.birdTimer <= 0) { makeBird(); state.birdTimer = Math.max(80, 140 - Math.floor(state.time / 1200)); }
+    state.runnerTimer--;
+    if (state.runnerTimer <= 0) {
+      makeRunner();
+      const base = Math.max(120, 200 - Math.floor(state.time / 1600));
+      state.runnerTimer = bossBat && !bossBat.dead ? base * 2 : base;
+    }
+    if (!bossBat || bossBat.dead) {
+      state.stopperTimer--;
+      if (state.stopperTimer <= 0) { makeStopper(); state.stopperTimer = Math.max(170, 260 - Math.floor(state.time / 1800)); }
+    }
+
+    if (state.bossCooldown > 0) state.bossCooldown--;
+    if (!bossBat && state.score >= state.nextBossScore && state.bossCooldown <= 0) {
+      makeBossBat();
+      playSfx('bossAppear');
+    }
+    updateBossBat();
+
+    for (const bird of birds) {
+      if (!bird.dead) {
+        bird.flap += 0.22;
+        bird.x += bird.vx;
+        bird.y += bird.vy + Math.sin(bird.flap) * 0.35;
+        if (!bird.carrying) {
+          let target = null;
+          for (const f of fruits) {
+            if (f.onTree && !f.carriedBy && dist2(bird.x, bird.y, f.x, f.y) < 2200) { target = f; break; }
+          }
+          if (target && Math.abs(bird.y - target.y) < 26) {
+            bird.carrying = target;
+            target.carriedBy = bird;
+            target.onTree = false;
+          }
+        }
+        if (bird.carrying) {
+          bird.carrying.x = bird.x + (bird.vx > 0 ? -10 : 10);
+          bird.carrying.y = bird.y + 4;
+        }
+      } else {
+        bird.fallVy += GRAVITY * 0.95;
+        bird.y += bird.fallVy;
+        if (!bird.landed) bird.x += bird.vx * 0.35;
+        if (bird.carrying) {
+          bird.carrying.carriedBy = null;
+          bird.carrying.onTree = false;
+          bird.carrying.vx = bird.vx * 0.25;
+          bird.carrying.vy = bird.fallVy - 2;
+          bird.carrying = null;
+        }
+        if (bird.y >= GROUND_Y - bird.h / 2) {
+          bird.y = GROUND_Y - bird.h / 2;
+          bird.fallVy = 0;
+          if (!bird.landed) {
+            spawnMeats(bird.x, bird.y, 1, 10);
+            bird.x = -9999;
+          }
+          bird.landed = true;
+          bird.vx = 0;
+        }
+      }
+    }
+    birds = birds.filter(b => (b.x > -140 && b.x < W + 140) || b.dead);
+
+    for (const r of runners) {
+      if (!r.dead) r.x += r.vx;
+      if (r.dead) { r.y = GROUND_Y - r.h / 2; r.landed = true; }
+    }
+    runners = runners.filter(r => (r.x > -140 && r.x < W + 140) || r.dead);
+
+    for (const s of stoppers) {
+      if (!s.dead) {
+        if (s.state === 'run') {
+          s.x += s.vx;
+          s.timer--;
+          if (s.timer <= 0) { s.state = 'stop'; s.stopTimer = Math.floor(rand(28, 52)); }
+        } else {
+          s.stopTimer--;
+          if (s.stopTimer <= 0) {
+            s.state = 'run';
+            s.timer = Math.floor(rand(50, 100));
+            s.vx = s.vx > 0 ? rand(2.4, 3.6) : -rand(2.4, 3.6);
+          }
+        }
+      } else {
+        s.y = GROUND_Y - s.h / 2;
+        s.landed = true;
+      }
+    }
+    stoppers = stoppers.filter(s => (s.x > -160 && s.x < W + 160) || s.dead);
+
+    for (const bullet of bullets) {
+      for (const f of fruits) {
+        if (f.onTree && !f.carriedBy && rectCircleHit(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2, bullet.x, bullet.y, bullet.r)) {
+          f.hp--;
+          bullet.life = 0;
+          playSfx('fruitHit');
+          if (f.hp <= 0) {
+            f.onTree = false;
+            f.vx = rand(-1.0, 1.0);
+            f.vy = rand(-4.0, -2.0);
+          }
+          break;
+        }
+      }
+      if (bullet.life <= 0) continue;
+      for (const bird of birds) {
+        if (bird.dead) continue;
+        if (rectCircleHit(bird.x - bird.w / 2, bird.y - bird.h / 2, bird.w, bird.h, bullet.x, bullet.y, bullet.r)) {
+          bird.dead = true;
+          bird.fallVy = rand(1.5, 2.5);
+          bullet.life = 0;
+          playSfx('birdHit');
+          break;
+        }
+      }
+    }
+    bullets = bullets.filter(b => b.life > 0);
+
+    for (const r of runners) {
+      if (r.dead) continue;
+      const leftR = r.x - r.w / 2, rightR = r.x + r.w / 2, topR = r.y - r.h / 2, bottomR = r.y + r.h / 2;
+      const leftP = player.x, rightP = player.x + PLAYER_W, topP = player.y, bottomP = player.y + PLAYER_H;
+      const overlapX = rightP > leftR && leftP < rightR;
+      const overlapY = bottomP > topR && topP < bottomR;
+      if (overlapX && overlapY) {
+        const stompZone = player.vy >= 0 && bottomP <= topR + 18;
+        if (stompZone) {
+          spawnMeats(r.x, r.y, 2, 10);
+          r.dead = true;
+          r.landed = true;
+          r.x = -9999;
+          player.vy = -6.5;
+          player.y = topR - PLAYER_H - 1;
+          playSfx('stomp');
+        } else {
+          damagePlayer();
+        }
+      }
+    }
+    for (const s of stoppers) {
+      if (s.dead) continue;
+      const leftS = s.x - s.w / 2, rightS = s.x + s.w / 2, topS = s.y - s.h / 2, bottomS = s.y + s.h / 2;
+      const leftP = player.x, rightP = player.x + PLAYER_W, topP = player.y, bottomP = player.y + PLAYER_H;
+      const overlapX = rightP > leftS && leftP < rightS;
+      const overlapY = bottomP > topS && topP < bottomS;
+      if (overlapX && overlapY) {
+        const stompZone = player.vy >= 0 && bottomP <= topS + 18;
+        if (stompZone) {
+          spawnMeats(s.x, s.y, 3, 10);
+          s.dead = true;
+          s.landed = true;
+          s.x = -9999;
+          player.vy = -6.5;
+          player.y = topS - PLAYER_H - 1;
+          playSfx('stomp');
+        } else {
+          damagePlayer();
+        }
+      }
+    }
+
+    for (const f of fruits) {
+      if (!f.onTree && !f.carriedBy && f.y >= GROUND_Y - f.r - 2) {
+        if (dist2(player.x + 16, player.y + 24, f.x, f.y) < 30 * 30) {
+          const score = f.rare ? 100 : 10;
+          state.score += score;
+          addFloat('+' + score, f.x, f.y);
+          playSfx('pickup');
+          f.picked = true;
+          spawnFruit(rand(80, W - 80), rand(70, 170), Math.random() < 0.03);
+        }
+      }
+    }
+    fruits = fruits.filter(f => !f.picked);
+
+    for (const bird of birds) {
+      if (bird.dead && bird.landed && dist2(player.x + 18, player.y + 24, bird.x, bird.y) < 34 * 34) {
+        bird.x = -9999; bird.y = -9999;
+      }
+    }
+    birds = birds.filter(b => b.x > -9000);
+
+    for (const r of runners) {
+      if (r.dead && r.landed && dist2(player.x + 18, player.y + 24, r.x, r.y) < 34 * 34) {
+        r.x = -9999; r.y = -9999;
+      }
+    }
+    runners = runners.filter(r => r.x > -9000);
+
+    for (const s of stoppers) {
+      if (s.dead && s.landed && dist2(player.x + 18, player.y + 24, s.x, s.y) < 34 * 34) {
+        s.x = -9999; s.y = -9999;
+      }
+    }
+    stoppers = stoppers.filter(s => s.x > -9000);
+
+    // 肉アイテムの更新・ピックアップ
+    for (const m of meats) {
+      if (!m.onGround) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.vy += GRAVITY * 0.55;
+        m.vx *= 0.97;
+        if (m.x < 20) { m.x = 20; m.vx = 0; }
+        if (m.x > W - 20) { m.x = W - 20; m.vx = 0; }
+        const groundY = GROUND_Y - (m.large ? 10 : 7);
+        if (m.y >= groundY) {
+          m.y = groundY;
+          m.onGround = true;
+          m.vx = 0;
+          m.vy = 0;
+        }
+      }
+    }
+    meats = meats.filter(m => {
+      if (dist2(player.x + PLAYER_W / 2, player.y + PLAYER_H / 2, m.x, m.y) < 34 * 34) {
+        state.score += m.pts;
+        addFloat('+' + m.pts, m.x, m.y);
+        playSfx('pickup');
+        return false;
+      }
+      return true;
+    });
+
+    for (const t of floats) {
+      t.y += t.vy;
+      t.life--;
+    }
+    floats = floats.filter(t => t.life > 0);
+
+    // TRUE ENDの判定
+    if (state.score >= TRUE_END_SCORE && state.bossKills >= 1 && !state.trueEndTriggered) {
+      state.trueEndTriggered = true;
+      state.slowTimer = 180; // 3秒間スローモーション
+      bgm.pause(); // BGMを止める
+    }
+  }
+
+  function drawTree(x, topY) {
+    ctx.fillStyle = '#7b4b28'; ctx.fillRect(x - 14, 170, 28, 280);
+    ctx.fillStyle = '#6a3d20'; ctx.fillRect(x - 4, 170, 8, 280);
+    ctx.fillStyle = '#2f7d32';
+    ctx.beginPath();
+    ctx.arc(x - 34, topY + 12, 42, 0, Math.PI * 2);
+    ctx.arc(x, topY - 8, 54, 0, Math.PI * 2);
+    ctx.arc(x + 38, topY + 10, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3d9a44';
+    ctx.beginPath();
+    ctx.arc(x - 18, topY + 2, 38, 0, Math.PI * 2);
+    ctx.arc(x + 14, topY - 10, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#256d2b';
+    ctx.beginPath();
+    ctx.arc(x - 10, topY + 22, 50, 0, Math.PI * 2);
+    ctx.arc(x + 30, topY + 18, 36, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBackgroundFallback() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#78d7ff');
+    g.addColorStop(0.62, '#c6ecff');
+    g.addColorStop(1, '#f4efe0');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255, 236, 150, 0.95)';
+    ctx.beginPath(); ctx.arc(820, 84, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9fd39e';
+    ctx.beginPath();
+    ctx.moveTo(0, 340);
+    ctx.quadraticCurveTo(150, 300, 260, 332);
+    ctx.quadraticCurveTo(420, 360, 540, 328);
+    ctx.quadraticCurveTo(700, 292, 960, 330);
+    ctx.lineTo(960, 540); ctx.lineTo(0, 540); ctx.closePath(); ctx.fill();
+    const treeXs = [130, 310, 490, 670, 850];
+    for (const tx of treeXs) drawTree(tx, 102 + Math.sin(state.time / 50 + tx) * 3);
+  }
+
+  function drawBackground() {
+    if (USE_FOREST_BG && spriteReady('bg')) {
+      drawImageFit(assets.bg.img, 0, 0, W, H);
+    } else {
+      drawBackgroundFallback();
+    }
+  }
+
+  function drawPlayer() {
+    // 無敵中は点滅させる（8フレーム周期で半分の時間だけ非表示）
+    if (state.invincible > 0 && Math.floor(state.invincible / 4) % 2 === 0) return;
+
+    const x = player.x, y = player.y;
+    const flipped = !!state.playerFlipped;
+    const cx = x + PLAYER_W / 2;
+    const cy = y + PLAYER_H / 2;
+    if (spriteReady('squirrel')) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (flipped) ctx.scale(player.facing < 0 ? 1 : -1, -1);
+      else if (player.facing < 0) ctx.scale(-1, 1);
+      ctx.drawImage(assets.squirrel.img, -48, -48, 96, 96);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (flipped) ctx.scale(1, -1);
+    ctx.translate(-cx, -cy);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath(); ctx.ellipse(x + PLAYER_W / 2, GROUND_Y + 8, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3d3d59'; ctx.fillRect(x + 6, y + 14, 22, 24);
+    ctx.fillStyle = '#ffe0b5'; ctx.fillRect(x + 9, y + 6, 16, 13);
+    ctx.beginPath(); ctx.fillStyle = '#d8b38c'; ctx.arc(x + 17, y + 14, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x + 14 + (player.facing > 0 ? 1 : -1), y + 12, 2, 2);
+    ctx.fillRect(x + 19 + (player.facing > 0 ? 1 : -1), y + 12, 2, 2);
+    ctx.strokeStyle = '#1e1e2f'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 38); ctx.lineTo(x + 7, y + 50);
+    ctx.moveTo(x + 24, y + 38); ctx.lineTo(x + 28, y + 50);
+    ctx.stroke();
+    ctx.save(); ctx.translate(x + 18, y + 22); ctx.scale(player.facing, 1);
+    ctx.fillStyle = '#2c2c2c'; ctx.fillRect(4, -2, 16, 4); ctx.fillRect(14, -4, 4, 8); ctx.restore();
+    ctx.restore();
+  }
+
+  function drawBullet(b) {
+    if (spriteReady('bullet')) {
+      drawCenteredImage(assets.bullet.img, b.x, b.y, 10, 28, {});
+      return;
+    }
+    ctx.fillStyle = '#fff28a';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawFruits() {
+    for (const f of fruits) {
+      if (f.picked || f.carriedBy) continue;
+      if (spriteReady(f.rare ? 'goldApple' : 'apple')) {
+        const img = f.rare ? assets.goldApple.img : assets.apple.img;
+        drawCenteredImage(img, f.x, f.y, f.rare ? 76 : 72, f.rare ? 76 : 72, {});
+        continue;
+      }
+      ctx.save(); ctx.translate(f.x, f.y);
+      ctx.fillStyle = f.rare ? '#ffd84d' : '#ff5b4d'; ctx.beginPath(); ctx.arc(0, 0, f.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = f.rare ? '#fff2a6' : '#ff8d7f'; ctx.beginPath(); ctx.arc(-3, -3, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3e8b37'; ctx.fillRect(-1, -14, 2, 6); ctx.beginPath(); ctx.ellipse(2, -11, 5, 2, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawBirds() {
+    for (const b of birds) {
+      const flip = b.vx >= 0;
+      if (spriteReady('crow')) {
+        const angle = b.dead ? Math.PI / 2 : 0;
+        drawCenteredImage(assets.crow.img, b.x, b.y, 92, 92, { flipX: flip, rotate: angle });
+        if (b.carrying && spriteReady(b.carrying.rare ? 'goldApple' : 'apple')) {
+          drawCenteredImage(b.carrying.rare ? assets.goldApple.img : assets.apple.img, b.x + (flip ? -10 : 10), b.y + 14, b.carrying.rare ? 76 : 72, b.carrying.rare ? 76 : 72, {});
+        }
+        continue;
+      }
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(flip ? 1 : -1, 1);
+      if (b.dead) ctx.rotate(Math.PI);
+      ctx.fillStyle = b.dead ? '#888' : '#3d3a55'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = b.dead ? '#999' : '#555174'; ctx.beginPath(); ctx.ellipse(-2, 1, 12, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = b.dead ? '#a0a0a8' : '#47415f'; ctx.beginPath(); ctx.arc(12, -3, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d9aa3a'; ctx.beginPath(); ctx.moveTo(18, -2); ctx.lineTo(28, 1); ctx.lineTo(18, 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.fillRect(12, -5, 2, 2);
+      if (b.carrying) {
+        ctx.save(); ctx.translate(-10, 12);
+        ctx.fillStyle = b.carrying.rare ? '#ffd84d' : '#ff5b4d'; ctx.beginPath(); ctx.arc(0, 0, b.carrying.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b.carrying.rare ? '#fff2a6' : '#ff8d7f'; ctx.beginPath(); ctx.arc(-3, -3, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3e8b37'; ctx.fillRect(-1, -13, 2, 5); ctx.beginPath(); ctx.ellipse(2, -10, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawRunners() {
+    for (const r of runners) {
+      const flip = r.vx >= 0;
+      if (spriteReady('boar')) {
+        const angle = r.dead ? Math.PI / 2 : 0;
+        drawCenteredImage(assets.boar.img, r.x, r.y, 108, 86, { flipX: flip, rotate: angle });
+        continue;
+      }
+      ctx.save(); ctx.translate(r.x, r.y); ctx.scale(flip ? 1 : -1, 1); if (r.dead) ctx.rotate(Math.PI);
+      ctx.fillStyle = r.dead ? '#888' : '#b4572e'; ctx.beginPath(); roundRectPath(-24, -14, 40, 22, 10); ctx.fill();
+      ctx.strokeStyle = r.dead ? '#555' : '#5f2d15'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(-14, 16); ctx.moveTo(8, 6); ctx.lineTo(12, 16); ctx.stroke();
+      ctx.fillStyle = r.dead ? '#999' : '#d67840'; ctx.beginPath(); ctx.arc(14, -3, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = r.dead ? '#666' : '#7f3d1e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(19, -10); ctx.lineTo(26, -18); ctx.moveTo(19, -8); ctx.lineTo(28, -14); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const s of stoppers) {
+      const flip = s.vx >= 0;
+      if (spriteReady('iguana')) {
+        const angle = s.dead ? Math.PI / 2 : 0;
+        drawCenteredImage(assets.iguana.img, s.x, s.y, 112, 80, { flipX: flip, rotate: angle });
+        continue;
+      }
+      ctx.save(); ctx.translate(s.x, s.y); ctx.scale(flip ? 1 : -1, 1); if (s.dead) ctx.rotate(Math.PI);
+      const stopped = !s.dead && s.state === 'stop';
+      ctx.fillStyle = s.dead ? '#8a8a8a' : '#3f6a7a'; ctx.beginPath(); roundRectPath(-26, -13, 46, 22, 8); ctx.fill();
+      ctx.fillStyle = s.dead ? '#b0b0b0' : '#5f8ea0'; ctx.beginPath(); ctx.arc(8, -5, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = s.dead ? '#777' : '#e0d8b0'; ctx.beginPath(); ctx.arc(14, -7, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = s.dead ? '#666' : '#24424d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-16, 17); ctx.moveTo(6, 6); ctx.lineTo(10, 17); ctx.stroke();
+      if (stopped) { ctx.fillStyle = '#e07050'; ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+
+  function drawButton(x, y, w, h, label) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.lineWidth = 2;
+    roundRectPath(x, y, w, h, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#173014';
+    ctx.font = '700 22px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawSlider(x, y, w, label, value) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '600 18px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(label, x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x, y + 18, w, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillRect(x, y + 18, w * value, 10);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.strokeRect(x, y + 18, w, 10);
+    const knobX = x + w * value;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(knobX, y + 23, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOverlay() {
+    // スコア
+    ctx.fillStyle = 'rgba(12, 18, 30, 0.5)';
+    ctx.fillRect(16, 16, 210, 66);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 24px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('SCORE', 30, 42);
+    ctx.font = '800 28px system-ui, sans-serif';
+    ctx.fillText(String(state.score).padStart(5, '0'), 30, 72);
+
+    // HP（ハート表示）— 画面下部中央
+    {
+      const boxW = 24 + state.maxHP * 34;
+      const boxH = 40;
+      const boxX = W / 2 - boxW / 2;
+      const boxY = H - boxH - 14;
+      ctx.fillStyle = 'rgba(12, 18, 30, 0.5)';
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      for (let i = 0; i < state.maxHP; i++) {
+        const hx = boxX + 22 + i * 34, hy = boxY + boxH / 2 + 1;
+        ctx.font = '24px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = i < state.hp ? '#ff5c7a' : 'rgba(255,255,255,0.25)';
+        ctx.fillText('♥', hx, hy);
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // 操作説明
+    ctx.fillStyle = 'rgba(12, 18, 30, 0.4)';
+    ctx.fillRect(W - 260, 16, 244, 48); // 高さを66から48に縮小
+    ctx.fillStyle = '#fff';
+    ctx.font = '600 16px system-ui, sans-serif';
+    ctx.fillText('←/→: 移動', W - 242, 40);
+    ctx.fillText('↑: ジャンプ (射撃は自動)', W - 242, 59);
+
+    for (const t of floats) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, t.life / 50));
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 18px system-ui, sans-serif';
+      ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTitle() {
+    drawBackground();
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff7d6';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 72px system-ui, sans-serif';
+    ctx.fillText('むさぼリス', W / 2, 110);
+    ctx.font = '600 20px system-ui, sans-serif';
+    ctx.fillText('果実と肉を喰らい、真のエンディングを目指せ', W / 2, 156);
+    if (highScore > 0) {
+      ctx.font = '700 20px system-ui, sans-serif';
+      ctx.fillStyle = '#ffd84d';
+      ctx.fillText('BEST  ' + String(highScore).padStart(5, '0'), W / 2, 196);
+    }
+    drawButton(350, 220, 260, 50, 'ゲーム開始');
+    drawButton(350, 285, 260, 50, 'オプション');
+    drawButton(350, 350, 260, 50, '遊び方');
+    drawButton(350, 415, 260, 50, 'プロローグ');
+    ctx.font = '500 13px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillText('Enterで開始 / Oで設定 / Hで遊び方 / Pでプロローグ', W / 2, 490);
+  }
+
+  function drawDifficultySelect() {
+    drawBackground();
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 48px system-ui, sans-serif';
+    ctx.fillText('難易度を選択', W / 2, 100);
+
+    const opts = [
+      { key: 'easy', label: 'イージー', sub: 'HP 3 / 油断しても安心', y: 165 },
+      { key: 'normal', label: 'ノーマル', sub: 'HP 2 / 標準的な挑戦', y: 265 },
+      { key: 'hard', label: 'ハード', sub: 'HP 1 / 一撃も許されない', y: 365 },
+    ];
+    for (const o of opts) {
+      drawButton(280, o.y, 400, 56, o.label);
+      ctx.font = '500 14px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillText(o.sub, W / 2, o.y + 56 + 18);
+    }
+    drawButton(350, 470, 260, 44, 'もどる');
+  }
+
+  function drawOptions() {
+    drawBackground();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 52px system-ui, sans-serif';
+    ctx.fillText('オプション', W / 2, 92);
+    ctx.textAlign = 'left';
+    drawSlider(260, 180, 440, 'BGM', settings.bgmVolume);
+    drawSlider(260, 280, 440, '効果音', settings.sfxVolume);
+    drawButton(350, 390, 260, 54, 'もどる');
+    ctx.font = '500 14px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillText('スライダーをドラッグして音量を調整', 310, 470);
+  }
+
+  function drawGameOver() {
+    state.edTimer++;
+    const isTrueEnd = (state.edType === '積小為大');
+    
+    // フェーズの時間定義
+    const fadeOutDur = isTrueEnd ? 0 : 30; // 60→30（0.5秒）に短縮
+    const fadeInDur = 30; // 60→30（0.5秒）に短縮
+    const waitDur = 40;   // 60→40（約0.6秒）に短縮
+
+    // ED画像キー
+    let imgKey = '';
+    if (state.edType === '弱肉強食') imgKey = 'edWeak';
+    else if (state.edType === '油断大敵') imgKey = 'edCareless';
+    else if (state.edType === '積小為大') imgKey = 'edGreat';
+
+    if (!isTrueEnd && state.edTimer <= fadeOutDur) {
+      // 1. 通常EDの黒フェードアウト（この時、背景にはゲーム画面が描画されている）
+      const alpha = state.edTimer / fadeOutDur;
+      ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      // 2. EDイラストのフェードイン & 表示維持
+      const t = state.edTimer - fadeOutDur;
+      
+      // 背景をクリア (TrueEndなら白、通常なら黒)
+      ctx.fillStyle = isTrueEnd ? '#fff' : '#000';
+      ctx.fillRect(0, 0, W, H);
+      
+      const imgAlpha = Math.min(1.0, t / fadeInDur);
+      ctx.globalAlpha = imgAlpha;
+      
+      if (spriteReady(imgKey)) {
+        drawImageFit(assets[imgKey].img, 0, 0, W, H);
+      } else {
+        // ダミー描画
+        ctx.fillStyle = isTrueEnd ? '#f4efe0' : '#1a1a1a';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+        ctx.fillStyle = isTrueEnd ? '#000' : '#fff';
+        ctx.font = '32px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`※ここに ${imgKey}.png が全画面で表示されます`, W / 2, H / 2);
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 3. UIの表示 (イラスト完全表示 + 一拍置いた後)
+      if (t > fadeInDur + waitDur) {
+        // 軽く暗くして文字を見やすくする
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(0, 0, W, H);
+        
+        ctx.shadowColor = 'rgba(0,0,0,0.9)';
+        ctx.shadowBlur = 10;
+
+        // ED名の表示
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 48px "ヒラギノ明朝 ProN", "Hiragino Mincho ProN", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`【 ${state.edType} 】`, W / 2, H / 2 - 130);
+
+        // スコア表示
+        ctx.font = '700 28px system-ui, sans-serif';
+        ctx.fillText('SCORE  ' + String(state.score).padStart(5, '0'), W / 2, H / 2 - 30);
+
+        const isNew = state.score > 0 && state.score >= highScore;
+        ctx.fillStyle = isNew ? '#ffd84d' : 'rgba(255,255,255,0.9)';
+        ctx.font = isNew ? '800 24px system-ui, sans-serif' : '600 22px system-ui, sans-serif';
+        ctx.fillText((isNew ? '🎉 NEW BEST  ' : 'BEST  ') + String(highScore).padStart(5, '0'), W / 2, H / 2 + 10);
+        
+        // 再開ボタン
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 22px system-ui, sans-serif';
+        ctx.fillText('Enter で再開', W / 2, H / 2 + 150);
+
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (state.shake > 0) ctx.translate(rand(-state.shake, state.shake), rand(-state.shake, state.shake));
+    if (state.deathShakeOffset) { ctx.translate(state.deathShakeOffset, 0); state.deathShakeOffset = 0; }
+
+    // ゲーム内要素を描画するヘルパー関数
+    const drawPlayElements = () => {
+      drawBackground();
+      drawFruits();
+      drawBirds();
+      drawRunners();
+      drawMeats();
+      drawBossBombs();
+      for (const b of bullets) drawBullet(b);
+      drawPlayer();
+      drawBossBat();
+      drawOverlay();
+    };
+
+    if (state.mode === 'title') {
+      drawTitle();
+    } else if (state.mode === 'difficulty') {
+      drawDifficultySelect();
+    } else if (state.mode === 'options') {
+      drawOptions();
+    } else if (state.mode === 'play' || state.mode === 'death_anim') {
+      drawPlayElements();
+      // TRUE ENDのスローモーション中は徐々に白くする
+      if (state.trueEndTriggered) {
+        const whiteAlpha = 1.0 - (Math.max(0, state.slowTimer) / 180);
+        ctx.fillStyle = `rgba(255, 255, 255, ${whiteAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    } else if (state.mode === 'gameover') {
+      // 通常EDの暗転中は、裏でゲーム画面を描画し続ける
+      const isTrueEnd = (state.edType === '積小為大');
+      if (!isTrueEnd && state.edTimer <= 60) {
+        drawPlayElements();
+      }
+      drawGameOver();
+    }
+
+    ctx.restore();
+  }
+
+  function loop() {
+    if (state.shake > 0) {
+      state.shake = Math.max(0, state.shake - 0.35);
+    }
+    if (state.mode === 'death_anim') {
+      state.deathAnimTick++;
+      const t = state.deathAnimTick;
+
+      // フェーズ定義
+      // 1〜6:  瞬間的に強く揺れる
+      // 7〜30: 間（静止）
+      // 31:    小さくぴょんと跳ね上がる
+      // 32〜:  重力で落下、着地でパタッとひっくり返る
+      // 着地後60F静止 → gameover
+
+      if (t <= 30) {
+        // サイン波で滑らかに左右スイング、指数減衰で収束
+        const amplitude = 110 * Math.pow(0.88, t);
+        state.deathShakeOffset = amplitude * Math.sin(t * 0.8);
+      } else if (t === 31) {
+        // 小ジャンプ
+        player.vy = -5;
+        player.onGround = false;
+      } else if (t > 31) {
+        // 落下
+        player.vy += 0.5;
+        player.y += player.vy;
+        if (player.y >= GROUND_Y - PLAYER_H) {
+          player.y = GROUND_Y - PLAYER_H;
+          player.vy = 0;
+          player.onGround = true;
+        }
+        // 着地した瞬間にひっくり返りフラグを立てる
+        if (player.onGround && !state.playerFlipped) {
+          state.playerFlipped = true;
+        }
+        if (player.onGround) {
+          state.groundDeadTick = (state.groundDeadTick || 0) + 1;
+          if (state.groundDeadTick > 35) {
+            state.mode = 'gameover';
+            state.gameOver = true;
+            state.edTimer = 0;
+          }
+        }
+      }
+    } else if (state.mode === 'play') {
+      if (state.trueEndTriggered) {
+        state.slowTimer--;
+        // 4フレームに1回だけ処理を進める（スローモーション効果）
+        if (state.slowTimer % 4 === 0) updatePlay();
+        // スローが終わったらTRUE ENDのリザルトへ
+        if (state.slowTimer <= 0) gameOverNow(true);
+      } else {
+        updatePlay();
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function toGameCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) / rect.width * W,
+      y: (clientY - rect.top) / rect.height * H,
+    };
+  }
+
+  function hitRect(px, py, x, y, w, h) {
+    return px >= x && px <= x + w && py >= y && py <= y + h;
+  }
+
+  function adjustSliderFromPointer(px, py) {
+    const withinBgm = py >= 180 && py <= 230;
+    const withinSfx = py >= 280 && py <= 330;
+    if (!withinBgm && !withinSfx) return;
+    const v = clamp((px - 260) / 440, 0, 1);
+    if (withinBgm) settings.bgmVolume = v;
+    if (withinSfx) settings.sfxVolume = v;
+    applyVolumes();
+  }
+
+  function handlePointerDown(clientX, clientY) {
+    unlockAudio();
+    pointer.down = true;
+    const p = toGameCoords(clientX, clientY);
+
+    if (state.mode === 'title') {
+      if (hitRect(p.x, p.y, 350, 220, 260, 50)) { openDifficultySelect(); return; }
+      if (hitRect(p.x, p.y, 350, 285, 260, 50)) { openOptions(); return; }
+      if (hitRect(p.x, p.y, 350, 350, 260, 50)) { openHowto(); return; }
+      if (hitRect(p.x, p.y, 350, 415, 260, 50)) { openPrologue(); return; }
+      return;
+    }
+
+    if (state.mode === 'difficulty') {
+      if (hitRect(p.x, p.y, 280, 165, 400, 56)) { selectDifficultyAndStart('easy'); return; }
+      if (hitRect(p.x, p.y, 280, 265, 400, 56)) { selectDifficultyAndStart('normal'); return; }
+      if (hitRect(p.x, p.y, 280, 365, 400, 56)) { selectDifficultyAndStart('hard'); return; }
+      if (hitRect(p.x, p.y, 350, 470, 260, 44)) { backToTitle(); return; }
+      return;
+    }
+
+    if (state.mode === 'options') {
+      if (hitRect(p.x, p.y, 350, 390, 260, 54)) { backToTitle(); return; }
+      adjustSliderFromPointer(p.x, p.y);
+      return;
+    }
+
+    if (state.mode === 'gameover') {
+      startGame();
+      return;
+    }
+
+    if (state.mode === 'play') {
+      if (p.y > H * 0.72) {
+        if (p.x < W * 0.33) keys.add('ArrowLeft');
+        else if (p.x > W * 0.66) keys.add('ArrowRight');
+        else keys.add('Space');
+      } else {
+        shoot();
+      }
+    }
+  }
+
+  function handlePointerMove(clientX, clientY) {
+    const p = toGameCoords(clientX, clientY);
+    if (pointer.down && state.mode === 'options') adjustSliderFromPointer(p.x, p.y);
+  }
+
+  function handlePointerUp() {
+    pointer.down = false;
+  }
+
+  window.addEventListener('keydown', e => {
+    keys.add(e.code);
+    unlockAudio();
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+    if (state.mode === 'gameover' && e.code === 'Enter') startGame();
+    if (state.mode === 'title' && e.code === 'Enter') openDifficultySelect();
+    if (state.mode === 'title' && e.code === 'KeyO') openOptions();
+    if (state.mode === 'title' && e.code === 'KeyH') openHowto();
+    if (state.mode === 'title' && e.code === 'KeyP') openPrologue();
+    if (state.mode === 'difficulty' && e.code === 'Escape') backToTitle();
+    if (state.mode === 'options' && e.code === 'Escape') backToTitle();
+    if (state.mode === 'play' && e.code === 'Space') shoot();
+  });
+  window.addEventListener('keyup', e => keys.delete(e.code));
+
+  canvas.addEventListener('pointerdown', e => handlePointerDown(e.clientX, e.clientY));
+  canvas.addEventListener('touchstart', e => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    handlePointerDown(t.clientX, t.clientY);
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('pointermove', e => handlePointerMove(e.clientX, e.clientY));
+  canvas.addEventListener('pointerup', handlePointerUp);
+  canvas.addEventListener('pointercancel', handlePointerUp);
+
+  function openHowto() {
+    document.getElementById('howto-modal').classList.add('open');
+  }
+  function closeHowto() {
+    document.getElementById('howto-modal').classList.remove('open');
+  }
+  document.getElementById('howto-close').addEventListener('click', closeHowto);
+  document.getElementById('howto-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('howto-modal')) closeHowto();
+  });
+
+  function openPrologue() {
+    document.getElementById('prologue-modal').classList.add('open');
+  }
+  function closePrologue() {
+    document.getElementById('prologue-modal').classList.remove('open');
+  }
+  document.getElementById('prologue-close').addEventListener('click', closePrologue);
+  document.getElementById('prologue-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('prologue-modal')) closePrologue();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Escape') {
+      closeHowto();
+      closePrologue();
+    }
+  });
+
+  applyVolumes();
+  setupFruits();
+  loop();
+})();
+</script>
+</body>
+</html>
